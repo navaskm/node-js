@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JavaScript Page</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-left">HTTP methods</div>
+    <div class="nav-right">
+      <a href="index.html">Regular</a>
+      <a> JavaScript</a>
+    </div>
+  </nav>
+
+  <!-- About Section (Form) -->
+  <section class="about">
+    <form class="form" id="nameForm">
+      <h2>About You</h2>
+      
+      <input 
+        type="text" 
+        placeholder="Enter your name" 
+        class="input-field"
+        id="nameInput"
+        name="name"
+        required
+      />
+      
+      <button type="submit" class="submit-btn sub-button">
+        Submit
+      </button>
+
+      <!-- Display name -->
+      <p id="result" class="result-text"></p>
+    </form>
+
+    <small class="form-alert"></small>
+    <div class="result"></div>
+
+  </section>
+
+  
+
+  <script>
+
+    const result = document.querySelector('.result');
+
+    const fetchPeople =  async () => {
+      try {
+
+        const response = await fetch("/api/people");
+        const data = await response.json();
+
+        const people = data.data.map((people)=>{
+          return `<h5 class='hello'>${people.name}</h5>`
+        });
+
+        result.innerHTML = people.join('');
+
+      } catch (error) {
+        result.innerHTML = `<h5 class='hello'>Can't fetch data</h5>`
+      };
+    };
+    fetchPeople();
+
+    // submit form
+    const submitButton = document.querySelector('.sub-button');
+    const input = document.querySelector('.input-field');
+    const formAlert = document.querySelector('.form-alert');
+
+    submitButton.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const nameValue = input.value;
+
+      try {
+
+        const response = await fetch('/api/people', {
+          method: 'post',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            id: Date.now(),
+            name: nameValue,
+            age: 30,
+            job: 'testing'
+          })
+        });
+
+        const data = await response.json();
+
+        const h5 = document.createElement('h5');
+        h5.textContent = data.person;
+        result.appendChild(h5);
+
+      } catch (error) {
+        console.log(error);
+        formAlert.textContent = error.response.data.msg;
+        console.log(error.response.data.msg)
+      };
+
+      input.value = ''
+
+    });
+
+
+  </script>
+
+</body>
+</html>

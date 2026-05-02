@@ -1,0 +1,33 @@
+const express = require('express');
+const morgan = require('morgan');
+const logger = require('./logger');
+const authorize = require('./authorize');
+const app = express();
+
+// ONE = use vs route;
+// TWO = Options --- our own / express / third party
+
+// app.use([logger, authorize ]);
+// app.use(express.static('./public'));
+app.use(morgan('tiny'));
+
+app.get('/', (req,res)=>{
+  res.send('Home');
+});
+
+app.get('/about', (req,res) => {
+  res.send('About Page');
+});
+
+app.get('/api/products', (req,res) => {
+  res.send('products')
+});
+
+app.get('/api/item', [logger, authorize ], (req,res) => {
+  console.log(req.user)
+  res.send('item')
+});
+
+app.listen(4000, ()=>{
+  console.log('server is listening on port 4000...')
+});
